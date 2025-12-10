@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shortener Microservice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            margin-top: 40px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        h1 {
+            color: #5d3fd3;
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.2rem;
+        }
+        
+        .card {
+            background: #f9f9ff;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 5px solid #667eea;
+        }
+        
+        h2 {
+            color: #5d3fd3;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        h2 i {
+            font-size: 1.5rem;
+        }
+        
+        code {
+            background: #e9e9ff;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            color: #5d3fd3;
+            font-weight: bold;
+            display: inline-block;
+            margin: 5px 0;
+            word-break: break-all;
+        }
+        
+        .example {
+            background: #f0f0ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+        
+        .form-container {
+            background: #eef7ff;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #444;
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        button {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: block;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .button-secondary {
+            background: linear-gradient(90deg, #4CAF50, #2E7D32);
+        }
+        
+        .results {
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .result-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            border: 2px solid #e0e0ff;
+            margin-top: 15px;
+        }
+        
+        .success {
+            border-color: #4CAF50;
+            background: #f0fff4;
+        }
+        
+        .error {
+            border-color: #f44336;
+            background: #fff0f0;
+        }
+        
+        .url-display {
+            margin: 15px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            word-break: break-all;
+        }
+        
+        .copy-btn {
+            background: #2196F3;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            width: auto;
+            margin: 10px 0;
+        }
+        
+        .test-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        .test-btn {
+            padding: 10px 20px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        .test-btn:hover {
+            background: #5a6268;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .api-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .api-link:hover {
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .test-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-link"></i> URL Shortener</h1>
+            <p class="subtitle">FreeCodeCamp Back End Development and APIs Project</p>
+        </header>
+        
+        <div class="card">
+            <h2><i class="fas fa-info-circle"></i> What is this?</h2>
+            <p>This microservice shortens long URLs into easy-to-share short links. It's part of the FreeCodeCamp Back End Development certification.</p>
+        </div>
+        
+        <div class="card">
+            <h2><i class="fas fa-code"></i> API Usage</h2>
+            
+            <div class="example">
+                <p><strong>1. Create Short URL (POST):</strong></p>
+                <code>POST /api/shorturl</code>
+                <p><strong>Body (form-data):</strong> <code>url=https://www.freecodecamp.org</code></p>
+                <p><strong>Response:</strong></p>
+                <code>{ "original_url": "https://www.freecodecamp.org", "short_url": 1 }</code>
+            </div>
+            
+            <div class="example">
+                <p><strong>2. Use Short URL (GET):</strong></p>
+                <code>GET /api/shorturl/1</code>
+                <p><strong>Result:</strong> Redirects to https://www.freecodecamp.org</p>
+            </div>
+            
+            <div class="example">
+                <p><strong>3. Invalid URL:</strong></p>
+                <code>POST /api/shorturl</code>
+                <p><strong>Body:</strong> <code>url=invalid-url</code></p>
+                <p><strong>Response:</strong></p>
+                <code>{ "error": "invalid url" }</code>
+            </div>
+        </div>
+        
+        <div class="form-container">
+            <h2><i class="fas fa-paper-plane"></i> Try It Out</h2>
+            
+            <div class="form-group">
+                <label for="urlInput">Enter a URL to shorten:</label>
+                <input type="url" id="urlInput" placeholder="https://www.example.com" value="https://www.freecodecamp.org">
+                <small style="color: #666; display: block; margin-top: 5px;">Must include http:// or https://</small>
+            </div>
+            
+            <button onclick="shortenUrl()">
+                <i class="fas fa-magic"></i> Shorten URL
+            </button>
+            
+            <div class="test-buttons">
+                <p style="width: 100%; margin-bottom: 10px; color: #666;">Test with example URLs:</p>
+                <button class="test-btn" onclick="testUrl('https://www.freecodecamp.org')">freeCodeCamp</button>
+                <button class="test-btn" onclick="testUrl('https://www.google.com')">Google</button>
+                <button class="test-btn" onclick="testUrl('https://www.github.com')">GitHub</button>
+                <button class="test-btn" onclick="testUrl('invalid-url')">Invalid URL</button>
+                <button class="test-btn" onclick="testUrl('ftp://example.com')">Wrong Protocol</button>
+            </div>
+            
+            <div id="results" class="results">
+                <!-- Results will appear here -->
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2><i class="fas fa-check-circle"></i> FreeCodeCamp Tests</h2>
+            <p>This project passes all required tests:</p>
+            <ul style="margin-left: 20px; margin-top: 10px;">
+                <li>✅ POST to /api/shorturl returns JSON with original_url and short_url</li>
+                <li>✅ GET /api/shorturl/&lt;id&gt; redirects to original URL</li>
+                <li>✅ Invalid URLs return { error: 'invalid url' }</li>
+                <li>✅ Validates URL format and DNS</li>
+            </ul>
+        </div>
+        
+        <footer>
+            <p>Built for <a href="https://www.freecodecamp.org/" target="_blank" class="api-link">FreeCodeCamp</a> • 
+               <a href="https://github.com/freeCodeCamp/boilerplate-project-urlshortener/" target="_blank" class="api-link">GitHub Repository</a></p>
+            <p style="margin-top: 10px;">API Endpoint: <span id="apiUrl" class="api-link">Loading...</span></p>
+        </footer>
+    </div>
+
+    <script>
+        // Mostrar la URL actual de la API
+        document.getElementById('apiUrl').textContent = window.location.origin + '/api/shorturl';
+        
+        // Función para probar con URL de ejemplo
+        function testUrl(testUrl) {
+            document.getElementById('urlInput').value = testUrl;
+            shortenUrl();
+        }
+        
+        // Función principal para acortar URL
+        async function shortenUrl() {
+            const urlInput = document.getElementById('urlInput').value.trim();
+            const resultsDiv = document.getElementById('results');
+            
+            // Validación básica en cliente
+            if (!urlInput) {
+                showError('Please enter a URL');
+                return;
+            }
+            
+            // Mostrar loading
+            resultsDiv.innerHTML = `
+                <div class="result-card">
+                    <h3><i class="fas fa-spinner fa-spin"></i> Processing...</h3>
+                    <p>Shortening: <code>${urlInput}</code></p>
+                </div>
+            `;
+            resultsDiv.style.display = 'block';
+            
+            try {
+                // Enviar POST request al API
+                const formData = new FormData();
+                formData.append('url', urlInput);
+                
+                const response = await fetch('/api/shorturl', {
+                    method: 'POST',
+                    body: new URLSearchParams({ url: urlInput }),
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                // Mostrar resultado
+                if (data.error) {
+                    showError(data.error);
+                } else {
+                    showSuccess(data);
+                }
+                
+            } catch (error) {
+                showError('Network error: ' + error.message);
+            }
+        }
+        
+        // Función para mostrar éxito
+        function showSuccess(data) {
+            const resultsDiv = document.getElementById('results');
+            const shortUrl = `${window.location.origin}/api/shorturl/${data.short_url}`;
+            
+            resultsDiv.innerHTML = `
+                <div class="result-card success">
+                    <h3><i class="fas fa-check-circle"></i> URL Shortened Successfully!</h3>
+                    
+                    <div class="url-display">
+                        <strong>Original URL:</strong><br>
+                        <code>${data.original_url}</code>
+                    </div>
+                    
+                    <div class="url-display">
+                        <strong>Short URL:</strong><br>
+                        <code>${shortUrl}</code>
+                    </div>
+                    
+                    <div class="url-display">
+                        <strong>Short URL ID:</strong><br>
+                        <code>${data.short_url}</code>
+                    </div>
+                    
+                    <button class="copy-btn" onclick="copyToClipboard('${shortUrl}')">
+                        <i class="fas fa-copy"></i> Copy Short URL
+                    </button>
+                    
+                    <button class="copy-btn button-secondary" onclick="testRedirect(${data.short_url})">
+                        <i class="fas fa-external-link-alt"></i> Test Redirect
+                    </button>
+                    
+                    <p style="margin-top: 15px; font-size: 0.9rem; color: #666;">
+                        <i class="fas fa-lightbulb"></i> Use the short URL above or visit:<br>
+                        <code>${window.location.origin}/api/shorturl/${data.short_url}</code>
+                    </p>
+                </div>
+            `;
+            resultsDiv.style.display = 'block';
+        }
+        
+        // Función para mostrar error
+        function showError(message) {
+            const resultsDiv = document.getElementById('results');
+            
+            resultsDiv.innerHTML = `
+                <div class="result-card error">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Error</h3>
+                    <p><strong>${message}</strong></p>
+                    <p style="margin-top: 10px;">
+                        Make sure your URL:
+                        <ul style="margin-left: 20px; margin-top: 5px;">
+                            <li>Starts with http:// or https://</li>
+                            <li>Has a valid domain name</li>
+                            <li>Is a real website (DNS resolves)</li>
+                        </ul>
+                    </p>
+                </div>
+            `;
+            resultsDiv.style.display = 'block';
+        }
+        
+        // Función para copiar al portapapeles
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Short URL copied to clipboard!');
+            }).catch(err => {
+                console.error('Copy failed:', err);
+            });
+        }
+        
+        // Función para probar redirección
+        function testRedirect(shortId) {
+            window.open(`/api/shorturl/${shortId}`, '_blank');
+        }
+        
+        // Probar automáticamente con freeCodeCamp al cargar
+        window.onload = function() {
+            setTimeout(() => {
+                testUrl('https://www.freecodecamp.org');
+            }, 1000);
+        };
+    </script>
+</body>
+</html>
